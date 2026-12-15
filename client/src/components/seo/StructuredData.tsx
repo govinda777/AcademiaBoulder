@@ -24,6 +24,25 @@ interface LocalBusinessSchema {
     email: string;
   };
   priceRange: string;
+  openingHoursSpecification?: Array<{
+    '@type': string;
+    dayOfWeek: string[];
+    opens: string;
+    closes: string;
+  }>;
+}
+
+interface FAQSchema {
+  '@context': string;
+  '@type': string;
+  mainEntity: Array<{
+    '@type': string;
+    name: string;
+    acceptedAnswer: {
+      '@type': string;
+      text: string;
+    };
+  }>;
 }
 
 interface CourseSchema {
@@ -77,8 +96,8 @@ interface BreadcrumbSchema {
 }
 
 interface StructuredDataProps {
-  type: 'localBusiness' | 'course' | 'event' | 'breadcrumb';
-  data: LocalBusinessSchema | CourseSchema | EventSchema | BreadcrumbSchema;
+  type: 'localBusiness' | 'course' | 'event' | 'breadcrumb' | 'faq';
+  data: LocalBusinessSchema | CourseSchema | EventSchema | BreadcrumbSchema | FAQSchema;
 }
 
 export function StructuredData({ type, data }: StructuredDataProps) {
@@ -120,6 +139,26 @@ export const createLocalBusinessSchema = (): LocalBusinessSchema => ({
     email: 'academiaboulder@gmail.com',
   },
   priceRange: 'R$ 100 - R$ 500',
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '06:00',
+      closes: '10:00',
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '16:00',
+      closes: '21:00',
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Saturday'],
+      opens: '09:00',
+      closes: '13:00',
+    },
+  ],
 });
 
 export const createCourseSchema = (
@@ -183,4 +222,21 @@ export const createBreadcrumbSchema = (
     name: item.name,
     item: item.url,
   })),
+});
+
+export const createFAQSchema = (
+  faqs: Array<{ question: string; answer: string }>
+): FAQSchema => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs
+    .filter((item) => item?.question && item?.answer)
+    .map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
 });

@@ -10,7 +10,7 @@ import { urlFor } from "@/lib/sanity";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { SanityBlockContent } from "@/components/ui/SanityBlockContent";
 import { SEOHead } from "@/components/seo/SEOHead";
-import { StructuredData, createCourseSchema } from "@/components/seo/StructuredData";
+import { StructuredData, createCourseSchema, createBreadcrumbSchema } from "@/components/seo/StructuredData";
 
 const ProgramDetails = () => {
   const { id: rawSlug } = useParams();
@@ -64,6 +64,14 @@ const ProgramDetails = () => {
           imageUrl || "",
           program.levels?.[0]?.level || "Iniciante"
         )}
+      />
+      <StructuredData
+        type="breadcrumb"
+        data={createBreadcrumbSchema([
+          { name: "Início", url: "https://academiaboulder.com/" },
+          { name: "Programas", url: "https://academiaboulder.com/#programas" },
+          { name: program.title, url: `https://academiaboulder.com/programas/${encodeURIComponent(slug)}/` },
+        ])}
       />
 
       {/* Hero Section */}

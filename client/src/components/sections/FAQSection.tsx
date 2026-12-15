@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useFaqSection } from "@/hooks/useSanity";
+import { StructuredData, createFAQSchema } from "@/components/seo/StructuredData";
 
 export default function FAQSection(){
   const { data: faqData, isLoading } = useFaqSection();
@@ -11,6 +12,7 @@ export default function FAQSection(){
 
   return (
     <section id="faq" className="relative sec-pad bg-[var(--paper)] overflow-hidden">
+      {faqs.length > 0 && <StructuredData type="faq" data={createFAQSchema(faqs)} />}
       <div className="relative px-8 max-w-[1700px] mx-auto">
         <div className="flex items-baseline gap-6 mb-10">
           <span className="font-mono text-[11px] tracking-[0.3em] opacity-70">CAP · 06</span>
