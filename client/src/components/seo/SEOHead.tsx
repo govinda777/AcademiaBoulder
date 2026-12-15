@@ -24,7 +24,10 @@ export function SEOHead({
   canonical,
 }: SEOHeadProps) {
   const baseUrl = 'https://academiaboulder.com';
-  const fullUrl = url ? `${baseUrl}${url.startsWith('/') ? url : `/${url}`}` : baseUrl;
+  const normalizedPath = url ? (url.startsWith('/') ? url : `/${url}`) : '';
+  const pathWithSlash = normalizedPath && !normalizedPath.endsWith('/') ? `${normalizedPath}/` : normalizedPath;
+  const fullUrl = pathWithSlash ? `${baseUrl}${encodeURI(pathWithSlash)}` : `${baseUrl}/`;
+  const safeDescription = description && description.length > 160 ? `${description.slice(0, 155).trimEnd()}...` : description;
   const ogImage = image || `https://cdn.sanity.io/images/4y88u6cf/production/5c7f0dbc7d1665d689cdc64ff2eb8074a119aa86-2211x1884.png?w=1200&h=630&fit=fill&bg=000&auto=format`;
   const siteTitle = 'Academia Boulder';
   const displayTitle = `${title} | ${siteTitle}`;
@@ -35,7 +38,7 @@ export function SEOHead({
       <html lang="pt-BR" />
       <title>{displayTitle}</title>
       <meta name="title" content={displayTitle} />
-      <meta name="description" content={description} />
+      <meta name="description" content={safeDescription} />
       {keywords && <meta name="keywords" content={keywords} />}
       <meta name="author" content={author || siteTitle} />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />

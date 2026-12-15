@@ -29,7 +29,7 @@ async function generateSitemap() {
     programs.forEach((p: any) => {
       if (p.slug) {
         const encodedSlug = encodeURIComponent(p.slug);
-        pages.push({ url: `/programas/${encodedSlug}`, priority: 0.8 });
+        pages.push({ url: `/programas/${encodedSlug}/`, priority: 0.8 });
       }
     });
   } catch (err) {

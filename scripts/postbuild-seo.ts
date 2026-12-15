@@ -25,6 +25,26 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
+function truncateDescription(text: string, max = 158): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, max - 3).trimEnd()}...`;
+}
+
+function extractPortableText(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((block: any) => {
+      if (typeof block === 'string') return block;
+      if (block?._type === 'block' && Array.isArray(block.children)) {
+        return block.children.map((child: any) => child?.text || '').join('');
+      }
+      return '';
+    })
+    .filter((line) => line.trim().length > 0);
+}
+
 function replaceMeta(html: string, title: string, description: string, canonicalUrl: string): string {
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(description);
@@ -71,7 +91,7 @@ async function postbuildSeo() {
       client.fetch(`*[_type == "siteSettings"][0]{ siteName, siteDescription, contactInfo, socialMedia }`),
       client.fetch(`*[_type == "heroSection"][0]{ tagline, subtitle, title }`),
       client.fetch(`*[_type == "aboutSection"][0]{ mainSection { title, description, mission, vision, values } }`),
-      client.fetch(`*[_type == "program"] | order(order asc){ title, "slug": slug.current, shortDescription, description, features, schedule, pricing }`),
+      client.fetch(`*[_type == "program"] | order(order asc){ title, "slug": slug.current, shortDescription, description, features, levels[]{ level, description, skills }, schedule{ days, times, duration }, pricing{ monthly, quarterly, annual } }`),
       client.fetch(`*[_type == "faqSection"][0]{ title, faqs[]{ question, answer } }`),
     ]);
   } catch (err) {
@@ -83,7 +103,7 @@ async function postbuildSeo() {
   const programLinksHtml = (programs || [])
     .filter((p) => p?.slug && p?.title)
     .map((p) => {
-      const href = `/programas/${encodeURIComponent(p.slug)}`;
+      const href = `/programas/${encodeURIComponent(p.slug)}/`;
       return `<li><a href="${href}">${escapeHtml(p.title)}</a>${p.shortDescription ? ` — ${escapeHtml(p.shortDescription)}` : ''}</li>`;
     })
     .join('');
@@ -115,15 +135,43 @@ async function postbuildSeo() {
     if (!program?.slug || !program?.title) continue;
 
     const encodedSlug = encodeURIComponent(program.slug);
-    const canonicalUrl = `${BASE_URL}/programas/${encodedSlug}`;
+    const canonicalUrl = `${BASE_URL}/programas/${encodedSlug}/`;
     const pageTitle = `${program.title} | Academia Boulder`;
-    const pageDesc =
+    const descriptionParagraphs = extractPortableText(program.description);
+    const rawDesc =
       program.shortDescription ||
-      (typeof program.description === 'string' ? program.description.slice(0, 160) : '') ||
+      descriptionParagraphs[0] ||
       'Programa de treinamento na Academia Boulder em Sorocaba.';
+    const pageDesc = truncateDescription(rawDesc, 158);
 
-    const featuresHtml = Array.isArray(program.features)
-      ? `<ul>${program.features.map((f: string) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>`
+    const descriptionHtml = descriptionParagraphs
+      .map((p) => `<p>${escapeHtml(p)}</p>`)
+      .join('');
+
+    const featuresHtml = Array.isArray(program.features) && program.features.length
+      ? `<section><h2>O que está incluído</h2><ul>${program.features.map((f: string) => `<li>${escapeHtml(f)}</li>`).join('')}</ul></section>`
+      : '';
+
+    const levelsHtml = Array.isArray(program.levels) && program.levels.length
+      ? `<section><h2>Níveis</h2><ul>${program.levels.map((l: any) => `<li><strong>${escapeHtml(l.level)}:</strong> ${escapeHtml(l.description)}${Array.isArray(l.skills) && l.skills.length ? ` (${escapeHtml(l.skills.join(', '))})` : ''}</li>`).join('')}</ul></section>`
+      : '';
+
+    const scheduleParts = [
+      program.schedule?.days ? `Dias: ${program.schedule.days}` : '',
+      program.schedule?.times ? `Horários: ${program.schedule.times}` : '',
+      program.schedule?.duration ? `Duração: ${program.schedule.duration}` : '',
+    ].filter(Boolean);
+    const scheduleHtml = scheduleParts.length
+      ? `<section><h2>Horários e Duração</h2><ul>${scheduleParts.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul></section>`
+      : '';
+
+    const pricingParts = [
+      program.pricing?.monthly ? `Mensal: ${program.pricing.monthly}` : '',
+      program.pricing?.quarterly ? `Trimestral: ${program.pricing.quarterly}` : '',
+      program.pricing?.annual ? `Anual: ${program.pricing.annual}` : '',
+    ].filter(Boolean);
+    const pricingHtml = pricingParts.length
+      ? `<section><h2>Planos</h2><ul>${pricingParts.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul></section>`
       : '';
 
     const programSeoContent = `
@@ -131,8 +179,11 @@ async function postbuildSeo() {
         <nav><a href="/">Academia Boulder</a></nav>
         <h1>${escapeHtml(program.title)}</h1>
         ${program.shortDescription ? `<p>${escapeHtml(program.shortDescription)}</p>` : ''}
-        ${typeof program.description === 'string' ? `<p>${escapeHtml(program.description)}</p>` : ''}
+        ${descriptionHtml}
         ${featuresHtml}
+        ${levelsHtml}
+        ${scheduleHtml}
+        ${pricingHtml}
       </main>
     `.trim();
 

@@ -109,15 +109,15 @@ export const createLocalBusinessSchema = (): LocalBusinessSchema => ({
     addressCountry: 'BR',
   },
   telephone: '+55-15-99186-9689',
-  email: 'contato@academiaboulder.com',
+  email: 'academiaboulder@gmail.com',
   sameAs: [
-    'https://instagram.com/academiaboulder',
-    'https://github.com/govinda777/AcademiaBoulder',
+    'https://www.instagram.com/academiaboulder/',
+    'https://www.facebook.com/academiaboulder',
   ],
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'Customer Service',
-    email: 'contato@academiaboulder.com',
+    email: 'academiaboulder@gmail.com',
   },
   priceRange: 'R$ 100 - R$ 500',
 });
