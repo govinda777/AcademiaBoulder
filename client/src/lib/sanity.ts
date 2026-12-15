@@ -6,7 +6,6 @@ export const client = createClient({
   dataset: import.meta.env.VITE_SANITY_DATASET || 'production',
   useCdn: false,
   apiVersion: '2023-05-03',
-  token: import.meta.env.VITE_SANITY_TOKEN,
 })
 
 const builder = imageUrlBuilder(client)

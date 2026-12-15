@@ -38,7 +38,6 @@ jobs:
         env:
           VITE_SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
           VITE_SANITY_DATASET: ${{ vars.SANITY_DATASET }}
-          VITE_SANITY_TOKEN: ${{ secrets.SANITY_TOKEN }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
