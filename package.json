@@ -6,7 +6,7 @@
   "scripts": {
     "predev": "npx kill-port 3000",
     "dev": "cross-env NODE_ENV=development tsx server/index.ts",
-    "build": "vite build",
+    "build": "tsx scripts/generate-sitemap.ts && vite build && tsx scripts/postbuild-seo.ts",
     "preview": "vite preview --base=/AcademiaBoulder/",
     "start": "cross-env NODE_ENV=production node dist/index.js",
     "check": "tsc",

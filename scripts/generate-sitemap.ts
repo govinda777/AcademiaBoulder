@@ -24,16 +24,13 @@ async function generateSitemap() {
   ];
 
   try {
-    // Fetch programs
+    // Fetch programs (only routes that exist in App.tsx)
     const programs = await client.fetch(`*[_type == "program"]{ "slug": slug.current }`);
     programs.forEach((p: any) => {
-      if (p.slug) pages.push({ url: `/programas/${p.slug}`, priority: 0.8 });
-    });
-
-    // Fetch events
-    const events = await client.fetch(`*[_type == "event"]{ "slug": slug.current }`);
-    events.forEach((e: any) => {
-      if (e.slug) pages.push({ url: `/eventos/${e.slug}`, priority: 0.7 });
+      if (p.slug) {
+        const encodedSlug = encodeURIComponent(p.slug);
+        pages.push({ url: `/programas/${encodedSlug}`, priority: 0.8 });
+      }
     });
   } catch (err) {
     console.error('Error fetching data from Sanity:', err);
